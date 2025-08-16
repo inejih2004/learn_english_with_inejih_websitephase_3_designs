@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Guidance Sidebar - Smart Learning Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+        
+        .gradient-bg-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .gradient-bg-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .gradient-bg-info {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+        
+        .ai-sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            width: 380px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(99, 102, 241, 0.1);
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .ai-sidebar.open {
+            transform: translateX(0);
+        }
+        
+        .ai-sidebar.collapsed {
+            width: 60px;
+            transform: translateX(320px);
+        }
+        
+        .sidebar-toggle {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1001;
+            animation: pulse 2s infinite;
+        }
+        
+        .sidebar-toggle:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 12px 35px rgba(99, 102, 241, 0.4);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5), 0 0 0 10px rgba(99, 102, 241, 0.1); }
+        }
+        
+        .lesson-header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            padding: 25px 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .lesson-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 4s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+        
+        .ai-tip-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-tip-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        .ai-tip-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+        
+        .tip-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            margin-bottom: 15px;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .tip-content {
+            line-height: 1.6;
+            color: #374151;
+        }
+        
+        .tip-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .tip-description {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+        
+        .tip-action {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: #374151;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .tip-action:hover {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .progress-indicator {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 4px;
+            transition: width 1s ease-in-out;
+            animation: progressGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes progressGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.6); }
+        }
+        
+        .collapse-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .collapse-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .ai-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 12px;
+            animation: avatarPulse 3s infinite;
+        }
+        
+        @keyframes avatarPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            animation: badgeBounce 2s infinite;
+        }
+        
+        @keyframes badgeBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .quick-actions {
+            padding: 15px;
+            border-top: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        
+        .quick-action-btn {
+            width: 100%;
+            background: rgba(99, 102, 241, 0.05);
+            color: #6366f1;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quick-action-btn:hover {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .ai-sidebar {
+                width: 100%;
+                transform: translateX(100%);
+            }
+            
+            .ai-sidebar.collapsed {
+                width: 60px;
+                transform: translateX(calc(100% - 60px));
+            }
+            
+            .sidebar-toggle {
+                right: 10px;
+            }
+        }
+        
+        .lesson-content {
+            margin-right: 400px;
+            padding: 40px;
+            transition: margin-right 0.4s ease;
+        }
+        
+        .lesson-content.sidebar-collapsed {
+            margin-right: 80px;
+        }
+        
+        .lesson-content.sidebar-closed {
+            margin-right: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .lesson-content {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen">
+    
+    <!-- Main Lesson Content -->
+    <div class="lesson-content" id="lessonContent">
+        <div class="max-w-4xl mx-auto">
+            <!-- Lesson Header -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800 mb-2">Business English: Professional Presentations</h1>
+                        <p class="text-gray-600">Learn to deliver compelling presentations with confidence</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-500">Lesson 12 of 18</div>
+                        <div class="text-2xl font-bold text-indigo-600">67% Complete</div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-100 rounded-xl h-2 mb-4">
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-xl" style="width: 67%"></div>
+                </div>
+            </div>
+            
+            <!-- Lesson Content Sections -->
+            <div class="grid gap-8">
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 Structuring Your Presentation</h2>
+                    <p class="text-gray-600 mb-6">A well-structured presentation follows a clear format that keeps your audience engaged from start to finish.</p>
+                    
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-blue-50 rounded-xl p-6">
+                            <div class="text-3xl mb-3">🎯</div>
+                            <h3 class="font-bold text-gray-800 mb-2">Opening</h3>
+                            <p class="text-sm text-gray-600">Hook your audience with a compelling introduction</p>
+                        </div>
+                        <div class="bg-green-50 rounded-xl p-6">
+                            <div class="text-3xl mb-3">📈</div>
+                            <h3 class="font-bold text-gray-800 mb-2">Body</h3>
+                            <p class="text-sm text-gray-600">Present your main points with supporting evidence</p>
+                        </div>
+                        <div class="bg-purple-50 rounded-xl p-6">
+                            <div class="text-3xl mb-3">🎉</div>
+                            <h3 class="font-bold text-gray-800 mb-2">Closing</h3>
+                            <p class="text-sm text-gray-600">End with a strong call to action</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">💬 Key Phrases for Presentations</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-semibold text-gray-700 mb-3">Opening Phrases:</h3>
+                            <ul class="space-y-2 text-gray-600">
+                                <li>• "Good morning, everyone. Today I'd like to talk about..."</li>
+                                <li>• "Let me start by asking you a question..."</li>
+                                <li>• "I'm here today to present our findings on..."</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-700 mb-3">Transition Phrases:</h3>
+                            <ul class="space-y-2 text-gray-600">
+                                <li>• "Moving on to our next point..."</li>
+                                <li>• "This brings me to my second point..."</li>
+                                <li>• "Now let's look at the data..."</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">🎤 Practice Exercise</h2>
+                    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-6">
+                        <p class="text-gray-700 mb-4">
+                            <strong>Your Task:</strong> Prepare a 2-minute presentation about your company's new product launch. 
+                            Use the structure and phrases you've learned.
+                        </p>
+                        <button class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-indigo-600 hover:to-purple-700 transition-all duration-300">
+                            🎯 Start Practice Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar Toggle Button -->
+    <div class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+        <i class="fas fa-robot"></i>
+        <div class="notification-badge">3</div>
+    </div>
+    
+    <!-- AI Guidance Sidebar -->
+    <div class="ai-sidebar open" id="aiSidebar">
+        <!-- Sidebar Header -->
+        <div class="lesson-header">
+            <button class="collapse-button" onclick="toggleSidebar()">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="flex items-center relative z-10">
+                <div class="ai-avatar">
+                    🤖
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold">AI Learning Assistant</h3>
+                    <p class="text-sm opacity-90">Smart guidance for better learning</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Indicator -->
+        <div class="progress-indicator">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-indigo-700">Lesson Progress</span>
+                <span class="text-sm font-bold text-indigo-600">67%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 67%"></div>
+            </div>
+            <p class="text-xs text-gray-600 mt-2">You're doing great! Keep up the momentum! 🚀</p>
+        </div>
+        
+        <!-- AI Tips Section -->
+        <div class="ai-tips-container">
+            <!-- Tip 1: Current Focus -->
+            <div class="ai-tip-card">
+                <div class="tip-icon gradient-bg-info">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="tip-content">
+                    <div class="tip-title">💡 Smart Tip for You</div>
+                    <div class="tip-description">
+                        Based on your learning pattern, you excel at vocabulary but could benefit from more speaking practice. 
+                        Try reading the presentation phrases aloud!
+                    </div>
+                    <button class="tip-action" onclick="activateSpeakingMode()">
+                        <i class="fas fa-microphone"></i>
+                        Practice Speaking
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tip 2: Personalized Suggestion -->
+            <div class="ai-tip-card">
+                <div class="tip-icon gradient-bg-success">
+                    <i class="fas fa-target"></i>
+                </div>
+                <div class="tip-content">
+                    <div class="tip-title">🎯 Personalized Suggestion</div>
+                    <div class="tip-description">
+                        You've mastered basic presentation structure! Ready for the next challenge? 
+                        Try incorporating storytelling techniques to make your presentations more engaging.
+                    </div>
+                    <button class="tip-action" onclick="showAdvancedTips()">
+                        <i class="fas fa-arrow-up"></i>
+                        Level Up
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tip 3: Learning Strategy -->
+            <div class="ai-tip-card">
+                <div class="tip-icon gradient-bg-warning">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="tip-content">
+                    <div class="tip-title">🧠 Learning Strategy</div>
+                    <div class="tip-description">
+                        Memory tip: Use the "Rule of 3" - organize your main points into groups of three. 
+                        It's easier for audiences to remember and follow!
+                    </div>
+                    <button class="tip-action" onclick="showMemoryTips()">
+                        <i class="fas fa-bookmark"></i>
+                        Save Tip
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tip 4: Confidence Booster -->
+            <div class="ai-tip-card">
+                <div class="tip-icon gradient-bg-primary">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="tip-content">
+                    <div class="tip-title">⭐ Confidence Booster</div>
+                    <div class="tip-description">
+                        You've completed 67% of this lesson - that's fantastic progress! 
+                        Your consistency in learning is building real expertise. Keep going! 💪
+                    </div>
+                    <button class="tip-action" onclick="showProgress()">
+                        <i class="fas fa-chart-line"></i>
+                        View Progress
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h4 class="font-semibold text-gray-700 mb-3">Quick Actions</h4>
+            
+            <button class="quick-action-btn" onclick="askAI()">
+                <i class="fas fa-question-circle"></i>
+                Ask AI a Question
+            </button>
+            
+            <button class="quick-action-btn" onclick="getHint()">
+                <i class="fas fa-magic"></i>
+                Get a Hint
+            </button>
+            
+            <button class="quick-action-btn" onclick="reviewMistakes()">
+                <i class="fas fa-redo"></i>
+                Review Common Mistakes
+            </button>
+            
+            <button class="quick-action-btn" onclick="practiceMore()">
+                <i class="fas fa-dumbbell"></i>
+                Extra Practice
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let sidebarOpen = true;
+        let sidebarCollapsed = false;
+        
+        // Toggle sidebar visibility
+        function toggleSidebar() {
+            const sidebar = document.getElementById('aiSidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const content = document.getElementById('lessonContent');
+            
+            if (sidebarOpen && !sidebarCollapsed) {
+                // Collapse sidebar
+                sidebar.classList.add('collapsed');
+                content.classList.add('sidebar-collapsed');
+                content.classList.remove('sidebar-closed');
+                toggle.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                sidebarCollapsed = true;
+            } else if (sidebarCollapsed) {
+                // Close sidebar completely
+                sidebar.classList.remove('open', 'collapsed');
+                content.classList.add('sidebar-closed');
+                content.classList.remove('sidebar-collapsed');
+                toggle.innerHTML = '<i class="fas fa-robot"></i><div class="notification-badge">3</div>';
+                sidebarOpen = false;
+                sidebarCollapsed = false;
+            } else {
+                // Open sidebar
+                sidebar.classList.add('open');
+                sidebar.classList.remove('collapsed');
+                content.classList.remove('sidebar-closed', 'sidebar-collapsed');
+                toggle.innerHTML = '<i class="fas fa-times"></i>';
+                sidebarOpen = true;
+                sidebarCollapsed = false;
+            }
+        }
+        
+        // Interactive functions for AI tips
+        function activateSpeakingMode() {
+            showNotification('🎤 Speaking mode activated! Click on any phrase to hear pronunciation.', 'success');
+            // Add speaking functionality here
+        }
+        
+        function showAdvancedTips() {
+            showNotification('🚀 Advanced storytelling techniques unlocked! Check your new lesson materials.', 'info');
+        }
+        
+        function showMemoryTips() {
+            showNotification('💾 Memory tip saved to your personal learning notes!', 'success');
+        }
+        
+        function showProgress() {
+            showNotification('📊 Opening detailed progress report...', 'info');
+        }
+        
+        function askAI() {
+            showNotification('🤖 AI Assistant: What would you like to know about presentations?', 'primary');
+        }
+        
+        function getHint() {
+            const hints = [
+                '💡 Try using gestures to emphasize your key points!',
+                '🎯 Make eye contact with different sections of your audience.',
+                '⏰ Practice your timing - aim for 2 minutes per main point.',
+                '📊 Use visual aids to support your verbal message.'
+            ];
+            const randomHint = hints[Math.floor(Math.random() * hints.length)];
+            showNotification(randomHint, 'warning');
+        }
+        
+        function reviewMistakes() {
+            showNotification('📝 Common mistake: Avoid saying "um" and "uh" - pause silently instead!', 'info');
+        }
+        
+        function practiceMore() {
+            showNotification('💪 Extra practice session starting! Get ready for advanced scenarios.', 'success');
+        }
+        
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-xl shadow-lg text-white font-medium max-w-sm transform translate-x-full transition-all duration-300`;
+            
+            const colors = {
+                'success': 'bg-gradient-to-r from-green-500 to-green-600',
+                'info': 'bg-gradient-to-r from-blue-500 to-blue-600',
+                'warning': 'bg-gradient-to-r from-yellow-500 to-orange-500',
+                'primary': 'bg-gradient-to-r from-indigo-500 to-purple-600'
+            };
+            
+            notification.classList.add(colors[type] || colors.info);
+            notification.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="flex-1">${message}</div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-white/80 hover:text-white">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+        
+        // Initialize with welcome message
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                showNotification('🎉 AI Assistant is ready to help you learn! Check out the personalized tips.', 'primary');
+            }, 1500);
+            
+            // Simulate dynamic tip updates
+            setInterval(() => {
+                if (Math.random() < 0.3) {
+                    updateProgressTip();
+                }
+            }, 30000);
+        });
+        
+        // Dynamic tip updates
+        function updateProgressTip() {
+            const progressTips = [
+                "🔥 You're on a learning streak! 5 days in a row!",
+                "📈 Your presentation skills improved 23% this week!",
+                "🎯 Almost there! Just 3 more lessons to complete this module.",
+                "⭐ You've mastered 15 new business phrases today!"
+            ];
+            
+            const randomTip = progressTips[Math.floor(Math.random() * progressTips.length)];
+            showNotification(randomTip, 'success');
+        }
+        
+        // Responsive behavior
+        window.addEventListener('resize', function() {
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('aiSidebar');
+                const content = document.getElementById('lessonContent');
+                
+                if (sidebarOpen) {
+                    content.classList.add('sidebar-closed');
+                    content.classList.remove('sidebar-collapsed');
+                }
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9701bb1065d0d0b2',t:'MTc1NTM1NTY4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Learning Dashboard - Learn English with Inejih</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .gradient-bg-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .gradient-bg-4 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .gradient-bg-5 {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            position: relative;
+        }
+        
+        .progress-ring svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 8;
+        }
+        
+        .progress-ring .bg-circle {
+            stroke: rgba(255, 255, 255, 0.2);
+        }
+        
+        .progress-ring .progress-circle {
+            stroke-linecap: round;
+            stroke-dasharray: 377;
+            transition: stroke-dashoffset 2s ease-in-out;
+        }
+        
+        .badge-glow {
+            animation: badgeGlow 3s ease-in-out infinite;
+        }
+        
+        @keyframes badgeGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.6); }
+        }
+        
+        .streak-fire {
+            animation: fireFlicker 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes fireFlicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            50% { transform: scale(1.1) rotate(2deg); }
+        }
+        
+        .ai-pulse {
+            animation: aiPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes aiPulse {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        
+        .lesson-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .xp-counter {
+            animation: xpBounce 0.6s ease-out;
+        }
+        
+        @keyframes xpBounce {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .floating-icon {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.1;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        .recommendation-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+        
+        .level-badge {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #8B4513;
+            font-weight: 800;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .next-lesson-glow {
+            animation: nextLessonGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes nextLessonGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(67, 172, 123, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(67, 172, 123, 0.6); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 min-h-screen">
+    
+    <!-- Header with User Stats -->
+    <header class="gradient-bg-1 relative overflow-hidden">
+        <div class="floating-elements">
+            <div class="floating-icon text-4xl" style="top: 10%; left: 5%; animation-delay: 0s;">⭐</div>
+            <div class="floating-icon text-3xl" style="top: 20%; right: 10%; animation-delay: 1s;">🎯</div>
+            <div class="floating-icon text-4xl" style="bottom: 30%; left: 8%; animation-delay: 2s;">🚀</div>
+        </div>
+        
+        <div class="container mx-auto px-6 py-8 relative z-10">
+            <div class="flex flex-col md:flex-row items-center justify-between text-white">
+                <!-- User Welcome -->
+                <div class="mb-6 md:mb-0">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-2xl">
+                            👩‍🎓
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold">Welcome back, Sarah! 👋</h1>
+                            <p class="text-white/80">Ready for today's English adventure?</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="flex space-x-6">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold xp-counter">2,847</div>
+                        <div class="text-white/80 text-sm">Total XP</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold streak-fire">🔥 12</div>
+                        <div class="text-white/80 text-sm">Day Streak</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="level-badge px-4 py-2 rounded-full text-lg">
+                            Level B1
+                        </div>
+                        <div class="text-white/80 text-sm mt-1">Intermediate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Dashboard Content -->
+    <main class="container mx-auto px-6 py-8">
+        
+        <!-- AI Recommendation Section -->
+        <section class="mb-12">
+            <div class="recommendation-card rounded-3xl p-8 mb-8">
+                <div class="flex items-start space-x-4">
+                    <div class="ai-pulse text-4xl">🤖</div>
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-3">
+                            <i class="fas fa-sparkles text-purple-500 mr-2"></i>
+                            AI Recommendation for You
+                        </h2>
+                        <div class="bg-white rounded-2xl p-6 shadow-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-bold text-gray-800">Next Suggested Lesson</h3>
+                                <div class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                    Perfect Match 98%
+                                </div>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-bold text-gray-700 mb-2">📚 Business Presentations</h4>
+                                    <p class="text-gray-600 mb-4">
+                                        Based on your progress in Business English, you're ready to master professional presentations. 
+                                        This lesson will help you structure compelling talks and handle Q&A sessions.
+                                    </p>
+                                    
+                                    <div class="space-y-2 mb-4">
+                                        <div class="flex items-center text-sm text-gray-600">
+                                            <i class="fas fa-clock text-blue-500 mr-2"></i>
+                                            <span>25 minutes</span>
+                                        </div>
+                                        <div class="flex items-center text-sm text-gray-600">
+                                            <i class="fas fa-star text-yellow-500 mr-2"></i>
+                                            <span>+150 XP potential</span>
+                                        </div>
+                                        <div class="flex items-center text-sm text-gray-600">
+                                            <i class="fas fa-trophy text-purple-500 mr-2"></i>
+                                            <span>Unlock "Presenter" badge</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-center">
+                                    <div class="bg-gradient-to-r from-green-400 to-blue-500 rounded-2xl p-6 text-white mb-4">
+                                        <div class="text-4xl mb-3">🎤</div>
+                                        <div class="font-bold text-lg">Ready to Present?</div>
+                                        <div class="text-sm opacity-90">Your confidence level: High</div>
+                                    </div>
+                                    
+                                    <button class="next-lesson-glow bg-gradient-to-r from-green-500 to-green-600 text-white font-bold py-3 px-8 rounded-full hover:from-green-600 hover:to-green-700 transition-all duration-300" onclick="startRecommendedLesson()">
+                                        <i class="fas fa-play mr-2"></i>Start This Lesson
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Progress Overview -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+                <i class="fas fa-chart-line text-blue-500 mr-3"></i>Your Learning Progress
+            </h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Overall Progress -->
+                <div class="card-hover bg-white rounded-3xl p-8 shadow-lg text-center">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Overall Progress</h3>
+                    <div class="progress-ring mx-auto mb-6">
+                        <svg>
+                            <circle class="bg-circle" cx="60" cy="60" r="56" stroke="rgba(102, 126, 234, 0.1)"></circle>
+                            <circle class="progress-circle" cx="60" cy="60" r="56" stroke="#667eea" stroke-dashoffset="113.1"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-gray-800">70%</div>
+                                <div class="text-sm text-gray-600">Complete</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Lessons Completed</span>
+                            <span class="font-semibold">28/40</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Current Level</span>
+                            <span class="font-semibold text-blue-600">B1 Intermediate</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Weekly Goal -->
+                <div class="card-hover bg-white rounded-3xl p-8 shadow-lg text-center">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Weekly Goal</h3>
+                    <div class="progress-ring mx-auto mb-6">
+                        <svg>
+                            <circle class="bg-circle" cx="60" cy="60" r="56" stroke="rgba(67, 172, 123, 0.1)"></circle>
+                            <circle class="progress-circle" cx="60" cy="60" r="56" stroke="#43ac7b" stroke-dashoffset="75.4"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-gray-800">80%</div>
+                                <div class="text-sm text-gray-600">Achieved</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Study Time</span>
+                            <span class="font-semibold">4h 20m / 5h</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Days Active</span>
+                            <span class="font-semibold text-green-600">6/7 days</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Skill Breakdown -->
+                <div class="card-hover bg-white rounded-3xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">Skill Breakdown</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600">🗣️ Speaking</span>
+                                <span class="font-semibold">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="gradient-bg-2 h-3 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600">👂 Listening</span>
+                                <span class="font-semibold">78%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="gradient-bg-3 h-3 rounded-full" style="width: 78%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600">📖 Reading</span>
+                                <span class="font-semibold">72%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="gradient-bg-4 h-3 rounded-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600">✍️ Writing</span>
+                                <span class="font-semibold">65%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="gradient-bg-5 h-3 rounded-full" style="width: 65%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Course Cards Section -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+                <i class="fas fa-graduation-cap text-purple-500 mr-3"></i>Your Active Courses
+            </h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Course Card 1 -->
+                <div class="card-hover lesson-card rounded-3xl p-6 shadow-lg relative">
+                    <div class="absolute top-4 right-4 bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
+                        IN PROGRESS
+                    </div>
+                    
+                    <div class="gradient-bg-1 w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl mb-4">
+                        💼
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Business English</h3>
+                    <p class="text-gray-600 text-sm mb-4">Master professional communication and workplace vocabulary</p>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Progress</span>
+                            <span>12/18 lessons</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="gradient-bg-1 h-2 rounded-full" style="width: 67%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 mb-6">
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-clock text-blue-500 mr-2"></i>
+                            <span>Next: Presentations (25 min)</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-star text-yellow-500 mr-2"></i>
+                            <span>+150 XP available</span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold py-3 rounded-xl hover:from-blue-600 hover:to-purple-700 transition-all duration-300" onclick="continueLesson('Business English')">
+                        <i class="fas fa-play mr-2"></i>Continue Learning
+                    </button>
+                </div>
+                
+                <!-- Course Card 2 -->
+                <div class="card-hover lesson-card rounded-3xl p-6 shadow-lg relative">
+                    <div class="absolute top-4 right-4 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">
+                        RECOMMENDED
+                    </div>
+                    
+                    <div class="gradient-bg-3 w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl mb-4">
+                        🎭
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Conversation Skills</h3>
+                    <p class="text-gray-600 text-sm mb-4">Build confidence in everyday conversations and social interactions</p>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Progress</span>
+                            <span>8/15 lessons</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="gradient-bg-3 h-2 rounded-full" style="width: 53%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 mb-6">
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-clock text-blue-500 mr-2"></i>
+                            <span>Next: Small Talk (20 min)</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-star text-yellow-500 mr-2"></i>
+                            <span>+120 XP available</span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold py-3 rounded-xl hover:from-cyan-600 hover:to-blue-700 transition-all duration-300" onclick="continueLesson('Conversation Skills')">
+                        <i class="fas fa-play mr-2"></i>Continue Learning
+                    </button>
+                </div>
+                
+                <!-- Course Card 3 -->
+                <div class="card-hover lesson-card rounded-3xl p-6 shadow-lg relative">
+                    <div class="absolute top-4 right-4 bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold">
+                        NEW
+                    </div>
+                    
+                    <div class="gradient-bg-2 w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl mb-4">
+                        ✍️
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Writing Mastery</h3>
+                    <p class="text-gray-600 text-sm mb-4">Improve your writing skills from emails to essays</p>
+                    
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Progress</span>
+                            <span>0/12 lessons</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="gradient-bg-2 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 mb-6">
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-clock text-blue-500 mr-2"></i>
+                            <span>Start: Email Basics (30 min)</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-star text-yellow-500 mr-2"></i>
+                            <span>+200 XP available</span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full bg-gradient-to-r from-pink-500 to-red-600 text-white font-semibold py-3 rounded-xl hover:from-pink-600 hover:to-red-700 transition-all duration-300" onclick="startNewCourse('Writing Mastery')">
+                        <i class="fas fa-rocket mr-2"></i>Start Course
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Achievements & Badges -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+                <i class="fas fa-trophy text-yellow-500 mr-3"></i>Your Achievements
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Recent Badges -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Recent Badges Earned</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="badge-glow w-20 h-20 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center text-3xl mb-2 mx-auto">
+                                🔥
+                            </div>
+                            <div class="text-sm font-semibold text-gray-700">Streak Master</div>
+                            <div class="text-xs text-gray-500">10 day streak</div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gradient-to-r from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-3xl mb-2 mx-auto">
+                                💼
+                            </div>
+                            <div class="text-sm font-semibold text-gray-700">Business Pro</div>
+                            <div class="text-xs text-gray-500">Completed module</div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gradient-to-r from-green-400 to-green-600 rounded-full flex items-center justify-center text-3xl mb-2 mx-auto">
+                                🎯
+                            </div>
+                            <div class="text-sm font-semibold text-gray-700">Goal Crusher</div>
+                            <div class="text-xs text-gray-500">Weekly target</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Points & Leaderboard -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Points & Ranking</h3>
+                    
+                    <div class="text-center mb-6">
+                        <div class="text-4xl font-bold text-purple-600 mb-2">2,847 XP</div>
+                        <div class="text-gray-600">Total Points Earned</div>
+                        <div class="bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm font-semibold mt-2 inline-block">
+                            Rank #47 This Week
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between bg-gray-50 rounded-xl p-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center text-sm font-bold">1</div>
+                                <span class="font-semibold">Alex Chen</span>
+                            </div>
+                            <span class="text-purple-600 font-bold">3,245 XP</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between bg-gray-50 rounded-xl p-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                                <span class="font-semibold">Maria Lopez</span>
+                            </div>
+                            <span class="text-purple-600 font-bold">3,120 XP</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between bg-purple-50 rounded-xl p-3 border-2 border-purple-200">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-sm font-bold text-white">47</div>
+                                <span class="font-semibold text-purple-700">You (Sarah)</span>
+                            </div>
+                            <span class="text-purple-600 font-bold">2,847 XP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Quick Actions -->
+        <section class="text-center">
+            <div class="bg-white rounded-3xl p-8 shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Ready for More Learning?</h3>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button class="bg-gradient-to-r from-green-500 to-green-600 text-white font-bold py-4 px-8 rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-300" onclick="quickPractice()">
+                        <i class="fas fa-dumbbell mr-2"></i>Quick Practice (5 min)
+                    </button>
+                    <button class="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-4 px-8 rounded-xl hover:from-blue-600 hover:to-purple-700 transition-all duration-300" onclick="takeAssessment()">
+                        <i class="fas fa-chart-bar mr-2"></i>Take Assessment
+                    </button>
+                    <button class="bg-gradient-to-r from-pink-500 to-red-600 text-white font-bold py-4 px-8 rounded-xl hover:from-pink-600 hover:to-red-700 transition-all duration-300" onclick="exploreNewCourses()">
+                        <i class="fas fa-compass mr-2"></i>Explore New Courses
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Interactive functions
+        function startRecommendedLesson() {
+            alert('🎉 Starting Business Presentations!\n\n✨ This lesson includes:\n• Structuring compelling presentations\n• Handling Q&A sessions\n• Professional delivery techniques\n• Interactive practice scenarios\n\n🎯 Potential rewards:\n• +150 XP\n• "Presenter" badge\n• Confidence boost!\n\nLet\'s make you a presentation pro!');
+        }
+        
+        function continueLesson(courseName) {
+            alert(`📚 Continuing ${courseName}!\n\n🚀 You're making great progress! Your next lesson is ready and waiting.\n\n✅ What you'll learn:\n• New vocabulary and phrases\n• Interactive exercises\n• Real-world practice\n• Instant AI feedback\n\nKeep up the amazing work! 💪`);
+        }
+        
+        function startNewCourse(courseName) {
+            alert(`🎊 Welcome to ${courseName}!\n\n🌟 You're about to begin an exciting new learning journey!\n\n📖 Course highlights:\n• Step-by-step lessons\n• Practical exercises\n• Progress tracking\n• Achievement badges\n\n🎯 Ready to level up your English skills?`);
+        }
+        
+        function quickPractice() {
+            alert('⚡ Quick Practice Session!\n\n🎮 Choose your 5-minute challenge:\n• Vocabulary flashcards\n• Pronunciation practice\n• Grammar quiz\n• Listening exercise\n\n🏆 Perfect for busy schedules!\nEarn bonus XP and maintain your streak! 🔥');
+        }
+        
+        function takeAssessment() {
+            alert('📊 Skill Assessment!\n\n🎯 Discover your strengths and areas for improvement:\n• Speaking confidence test\n• Grammar proficiency check\n• Vocabulary level assessment\n• Listening comprehension\n\n📈 Get personalized recommendations based on your results!');
+        }
+        
+        function exploreNewCourses() {
+            alert('🗺️ Explore New Learning Adventures!\n\n🌟 Discover courses tailored for you:\n• IELTS/TOEFL Preparation\n• American vs British English\n• Industry-specific English\n• Cultural Communication\n\n🚀 Expand your horizons and unlock new opportunities!');
+        }
+        
+        // Animate progress rings on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate progress rings
+            const progressCircles = document.querySelectorAll('.progress-circle');
+            progressCircles.forEach((circle, index) => {
+                setTimeout(() => {
+                    circle.style.strokeDashoffset = circle.getAttribute('stroke-dashoffset');
+                }, index * 500);
+            });
+            
+            // Add hover effects to cards
+            document.querySelectorAll('.card-hover').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+            
+            // Simulate XP counter animation
+            setTimeout(() => {
+                const xpCounter = document.querySelector('.xp-counter');
+                xpCounter.style.animation = 'xpBounce 0.6s ease-out';
+            }, 1000);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9701972860bff9df',t:'MTc1NTM1NDIxNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InejihAI Chat Widget - Language Learning Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .gradient-bg-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .gradient-bg-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .chat-bubble {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        
+        .chat-bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .chat-sidebar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 380px;
+            height: 600px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            transform: translateX(100%) scale(0.8);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        
+        .chat-sidebar.open {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            border-radius: 25px 25px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chat-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+        
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: linear-gradient(to bottom, #f8fafc, #e2e8f0);
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            text-align: right;
+        }
+        
+        .message.ai {
+            text-align: left;
+        }
+        
+        .message-bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+        }
+        
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.ai .message-bubble {
+            background: white;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .input-container {
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            padding: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-container:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .chat-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 8px 15px;
+            font-size: 14px;
+            color: #374151;
+        }
+        
+        .send-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .send-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 20px;
+            border-bottom-left-radius: 5px;
+            max-width: 80px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typingDot 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typingDot {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action-btn {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: #0369a1;
+            border: 2px solid #bae6fd;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-action-btn:hover {
+            background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .ai-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 18px;
+            animation: avatarPulse 2s infinite;
+        }
+        
+        @keyframes avatarPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(67, 233, 123, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(67, 233, 123, 0); }
+        }
+        
+        .motivational-badge {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+            margin-left: 8px;
+            animation: badgeBounce 2s infinite;
+        }
+        
+        @keyframes badgeBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .close-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .notification-dot {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            background: #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            animation: notificationPulse 1s infinite;
+        }
+        
+        @keyframes notificationPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .chat-sidebar {
+                width: calc(100vw - 40px);
+                height: calc(100vh - 40px);
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                transform: translateY(100%) scale(0.9);
+            }
+            
+            .chat-sidebar.open {
+                transform: translateY(0) scale(1);
+            }
+            
+            .chat-messages {
+                height: calc(100vh - 200px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 min-h-screen p-8">
+    
+    <!-- Demo Page Content -->
+    <div class="container mx-auto">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-gray-800 mb-4">
+                Welcome to InejihAI! 🤖✨
+            </h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                Your friendly AI language learning companion is here to help you master English! 
+                Click the chat bubble in the bottom right to start your conversation.
+            </p>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            <div class="bg-white rounded-3xl p-8 shadow-lg">
+                <div class="text-4xl mb-4">📚</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Interactive Lessons</h3>
+                <p class="text-gray-600">Learn with AI-powered lessons that adapt to your pace and style.</p>
+            </div>
+            
+            <div class="bg-white rounded-3xl p-8 shadow-lg">
+                <div class="text-4xl mb-4">💬</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Real Conversations</h3>
+                <p class="text-gray-600">Practice speaking with InejihAI in natural, engaging conversations.</p>
+            </div>
+            
+            <div class="bg-white rounded-3xl p-8 shadow-lg">
+                <div class="text-4xl mb-4">🎯</div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Personalized Goals</h3>
+                <p class="text-gray-600">Set and achieve your language learning goals with AI guidance.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating AI Chat Widget -->
+    <div class="chat-widget" id="chatWidget">
+        <!-- Chat Bubble -->
+        <div class="chat-bubble gradient-bg-primary" id="chatBubble" onclick="toggleChat()">
+            <i class="fas fa-robot text-2xl text-white"></i>
+            <div class="notification-dot" id="notificationDot">3</div>
+        </div>
+        
+        <!-- Chat Sidebar -->
+        <div class="chat-sidebar" id="chatSidebar">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <button class="close-button" onclick="toggleChat()">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <div class="flex items-center">
+                    <div class="ai-avatar">
+                        🤖
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">InejihAI</h3>
+                        <p class="text-sm opacity-90">Your English Learning Buddy</p>
+                    </div>
+                    <div class="motivational-badge">
+                        Level Up! 🚀
+                    </div>
+                </div>
+                
+                <div class="mt-3 text-sm opacity-90">
+                    <i class="fas fa-circle text-green-300 mr-2"></i>
+                    Online & Ready to Help!
+                </div>
+            </div>
+            
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Message -->
+                <div class="message ai">
+                    <div class="message-bubble">
+                        <div class="flex items-start">
+                            <div class="ai-avatar mr-3" style="width: 25px; height: 25px; font-size: 12px;">🤖</div>
+                            <div>
+                                <strong>Hey there! 👋</strong><br>
+                                I'm InejihAI, your personal English learning companion! I'm here to help you practice, learn, and have fun with English. What would you like to work on today?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Help me practice conversation')">
+                        💬 Practice Speaking
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Explain grammar rules')">
+                        📖 Grammar Help
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Test my vocabulary')">
+                        🧠 Vocabulary Quiz
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Give me motivation')">
+                        ⚡ Motivate Me
+                    </button>
+                </div>
+                
+                <!-- Motivational Message -->
+                <div class="message ai">
+                    <div class="message-bubble">
+                        <div class="flex items-start">
+                            <div class="ai-avatar mr-3" style="width: 25px; height: 25px; font-size: 12px;">✨</div>
+                            <div>
+                                <strong>🎉 Amazing Progress!</strong><br>
+                                You've completed 5 lessons this week! You're on fire! 🔥 Keep up the fantastic work - every conversation makes you stronger! 💪
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Achievement Message -->
+                <div class="message ai">
+                    <div class="message-bubble">
+                        <div class="flex items-start">
+                            <div class="ai-avatar mr-3" style="width: 25px; height: 25px; font-size: 12px;">🏆</div>
+                            <div>
+                                <strong>New Badge Unlocked! 🎖️</strong><br>
+                                "Conversation Starter" - You've initiated 10 conversations with me! Ready for your next challenge? Let's practice some advanced topics! 🚀
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Input Area -->
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Type your message... 💭"
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button class="send-button" id="sendButton" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                
+                <div class="flex items-center justify-between mt-3 text-xs text-gray-500">
+                    <div class="flex items-center">
+                        <i class="fas fa-magic text-purple-500 mr-1"></i>
+                        <span>AI-powered responses</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-shield-alt text-green-500 mr-1"></i>
+                        <span>Safe & secure</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatOpen = false;
+        let messageCount = 0;
+        
+        // Toggle chat sidebar
+        function toggleChat() {
+            const sidebar = document.getElementById('chatSidebar');
+            const bubble = document.getElementById('chatBubble');
+            const notificationDot = document.getElementById('notificationDot');
+            
+            chatOpen = !chatOpen;
+            
+            if (chatOpen) {
+                sidebar.classList.add('open');
+                bubble.style.display = 'none';
+                notificationDot.style.display = 'none';
+                document.getElementById('chatInput').focus();
+            } else {
+                sidebar.classList.remove('open');
+                bubble.style.display = 'flex';
+            }
+        }
+        
+        // Handle enter key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        // Send message function
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI response after delay
+            setTimeout(() => {
+                hideTypingIndicator();
+                generateAIResponse(message);
+            }, 1500 + Math.random() * 1000);
+        }
+        
+        // Send quick message
+        function sendQuickMessage(message) {
+            addMessage(message, 'user');
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                generateAIResponse(message);
+            }, 1200);
+        }
+        
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="message-bubble">
+                        ${text}
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-bubble">
+                        <div class="flex items-start">
+                            <div class="ai-avatar mr-3" style="width: 25px; height: 25px; font-size: 12px;">🤖</div>
+                            <div>${text}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            messageCount++;
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+        
+        // Generate AI response
+        function generateAIResponse(userMessage) {
+            const responses = {
+                'practice conversation': [
+                    "🗣️ <strong>Great choice!</strong><br>Let's practice! I'll be your conversation partner. How about we start with: <em>'Tell me about your favorite hobby and why you enjoy it.'</em> Take your time and speak naturally! 😊",
+                    "💬 <strong>Perfect!</strong><br>Conversation practice is the best way to improve! Let's role-play: I'm a friendly barista at a coffee shop. You walk in - what would you like to order? ☕✨"
+                ],
+                'grammar help': [
+                    "📚 <strong>Grammar time!</strong><br>I love helping with grammar! What specific area would you like to focus on? <br>• Present vs Past tense<br>• Articles (a, an, the)<br>• Prepositions<br>• Question formation<br>Just let me know! 🤓",
+                    "✏️ <strong>Grammar is fun!</strong><br>Here's a quick tip: Remember that 'I have been doing' (present perfect continuous) shows an action that started in the past and continues now. Try making a sentence with this pattern! 💡"
+                ],
+                'vocabulary quiz': [
+                    "🧠 <strong>Quiz time!</strong><br>Here's your vocabulary challenge:<br><br><strong>What does 'serendipity' mean?</strong><br>A) Bad luck<br>B) A pleasant surprise<br>C) Hard work<br>D) Confusion<br><br>Take your guess! 🎯",
+                    "📖 <strong>Vocabulary boost!</strong><br>Let's learn a new word: <strong>'Resilient'</strong> means able to recover quickly from difficulties. Can you use it in a sentence about yourself? 💪✨"
+                ],
+                'motivation': [
+                    "⚡ <strong>You're AMAZING!</strong><br>Learning a language is like building a superpower! 🦸‍♀️ Every word you learn, every conversation you have, makes you more confident and opens new doors. You've got this! 🌟🚀",
+                    "🔥 <strong>Keep shining!</strong><br>Did you know? You're already braver than most people just by learning English! Every mistake is a step forward, every practice session makes you stronger. I believe in you! 💫💪"
+                ],
+                'default': [
+                    "🤖 <strong>Interesting!</strong><br>I'd love to help you with that! Can you tell me more about what you're looking for? I'm here to make your English learning journey fun and effective! 😊✨",
+                    "💭 <strong>Great question!</strong><br>I'm processing that... Let me think of the best way to help you! In the meantime, remember: every conversation is practice, and practice makes progress! 🌟",
+                    "🎯 <strong>I'm here for you!</strong><br>That's a wonderful topic to explore! English learning is all about curiosity and practice. What specific aspect would you like to dive deeper into? 🚀"
+                ]
+            };
+            
+            // Find matching response category
+            let responseCategory = 'default';
+            const lowerMessage = userMessage.toLowerCase();
+            
+            if (lowerMessage.includes('conversation') || lowerMessage.includes('speaking') || lowerMessage.includes('practice')) {
+                responseCategory = 'practice conversation';
+            } else if (lowerMessage.includes('grammar') || lowerMessage.includes('rules')) {
+                responseCategory = 'grammar help';
+            } else if (lowerMessage.includes('vocabulary') || lowerMessage.includes('quiz') || lowerMessage.includes('test')) {
+                responseCategory = 'vocabulary quiz';
+            } else if (lowerMessage.includes('motivat') || lowerMessage.includes('encourage') || lowerMessage.includes('inspire')) {
+                responseCategory = 'motivation';
+            }
+            
+            // Get random response from category
+            const categoryResponses = responses[responseCategory];
+            const randomResponse = categoryResponses[Math.floor(Math.random() * categoryResponses.length)];
+            
+            addMessage(randomResponse, 'ai');
+            
+            // Add motivational follow-up occasionally
+            if (Math.random() < 0.3 && responseCategory !== 'motivation') {
+                setTimeout(() => {
+                    const motivationalMessages = [
+                        "🌟 <strong>Keep it up!</strong><br>You're doing fantastic! Every question you ask shows your dedication to learning. That's the spirit of a true language learner! 💪",
+                        "🎉 <strong>You're on fire!</strong><br>I can see your English improving with every interaction! Remember, consistency is key - and you're nailing it! 🔥✨",
+                        "💫 <strong>Proud of you!</strong><br>Your curiosity and willingness to learn inspire me! Keep asking questions and practicing - you're closer to fluency than you think! 🚀"
+                    ];
+                    
+                    const randomMotivation = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+                    addMessage(randomMotivation, 'ai');
+                }, 2000);
+            }
+        }
+        
+        // Initialize chat with welcome animation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate notification dot
+            setTimeout(() => {
+                const notificationDot = document.getElementById('notificationDot');
+                if (notificationDot) {
+                    notificationDot.style.animation = 'notificationPulse 1s infinite';
+                }
+            }, 2000);
+            
+            // Auto-open chat after 5 seconds (demo purposes)
+            setTimeout(() => {
+                if (!chatOpen) {
+                    // Show a subtle hint
+                    const bubble = document.getElementById('chatBubble');
+                    bubble.style.animation = 'pulse 0.5s ease-in-out 3';
+                }
+            }, 5000);
+        });
+        
+        // Add some demo interactions
+        setTimeout(() => {
+            if (!chatOpen) {
+                // Update notification count
+                const notificationDot = document.getElementById('notificationDot');
+                if (notificationDot) {
+                    notificationDot.textContent = '1';
+                }
+            }
+        }, 10000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9701b398456abb34',t:'MTc1NTM1NTM4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

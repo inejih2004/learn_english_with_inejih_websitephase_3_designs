@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Learning Path - Language Mastery Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .gradient-bg-warning {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+        
+        .gradient-bg-fire {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+        }
+        
+        .learning-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+        
+        .learning-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+        }
+        
+        .learning-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+        
+        .level-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            animation: levelPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes levelPulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+            50% { box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5), 0 0 0 8px rgba(102, 126, 234, 0.1); }
+        }
+        
+        .progress-container {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 24px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: progressShine 2s ease-in-out infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .lesson-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 20px;
+            padding: 24px;
+            margin: 20px 0;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .lesson-card:hover {
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .lesson-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin-bottom: 16px;
+            animation: iconFloat 4s ease-in-out infinite;
+        }
+        
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(2deg); }
+            75% { transform: translateY(-3px) rotate(-1deg); }
+        }
+        
+        .points-display {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+            animation: pointsGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pointsGlow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3); }
+            50% { box-shadow: 0 4px 15px rgba(251, 191, 36, 0.6), 0 0 0 6px rgba(251, 191, 36, 0.1); }
+        }
+        
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+        
+        .start-button:active {
+            transform: translateY(-1px);
+        }
+        
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .start-button:hover::before {
+            left: 100%;
+        }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            animation: badgeBounce 3s ease-in-out infinite;
+        }
+        
+        @keyframes badgeBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .streak-indicator {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: fireAnimation 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes fireAnimation {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(1deg); }
+            75% { transform: scale(1.02) rotate(-1deg); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: 800;
+            color: #667eea;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+        
+        .motivational-quote {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #f59e0b;
+            position: relative;
+        }
+        
+        .motivational-quote::before {
+            content: '"';
+            font-size: 48px;
+            color: #f59e0b;
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            opacity: 0.3;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .learning-card {
+                padding: 24px;
+                margin: 16px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .start-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 min-h-screen p-8">
+    
+    <!-- Demo Page Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Your Personalized Learning Journey 🚀</h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            AI-powered recommendations tailored just for you. Let's continue building your language mastery!
+        </p>
+    </div>
+    
+    <!-- Main Learning Path Card -->
+    <div class="max-w-2xl mx-auto">
+        <div class="learning-card" id="learningCard">
+            <!-- Header Section -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="level-badge">
+                        <i class="fas fa-star"></i>
+                        <span>Intermediate B1</span>
+                    </div>
+                    <div class="achievement-badge">
+                        <i class="fas fa-trophy"></i>
+                        <span>Grammar Master</span>
+                    </div>
+                </div>
+                <div class="streak-indicator">
+                    <i class="fas fa-fire"></i>
+                    <span>7 Day Streak!</span>
+                </div>
+            </div>
+            
+            <!-- User Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">1,247</span>
+                    <div class="stat-label">Total Points</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">23</span>
+                    <div class="stat-label">Lessons Done</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">89%</span>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">156</span>
+                    <div class="stat-label">Words Learned</div>
+                </div>
+            </div>
+            
+            <!-- Progress Section -->
+            <div class="progress-container">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-gray-800">Level Progress</h3>
+                    <div class="points-display">
+                        <i class="fas fa-coins"></i>
+                        <span>+85 XP Today</span>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 73%" id="progressFill"></div>
+                </div>
+                
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">73% to Advanced B2</span>
+                    <span class="font-semibold text-indigo-600">2,180 / 3,000 XP</span>
+                </div>
+            </div>
+            
+            <!-- Recommended Lesson -->
+            <div class="lesson-card">
+                <div class="flex items-start gap-4">
+                    <div class="lesson-icon gradient-bg-success">
+                        💬
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2">
+                            <h3 class="text-xl font-bold text-gray-800">Advanced Conversations</h3>
+                            <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
+                                Recommended
+                            </span>
+                        </div>
+                        
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            Master complex dialogue patterns and express nuanced opinions. Practice debating, 
+                            negotiating, and discussing abstract topics with confidence. Perfect for business 
+                            and academic settings.
+                        </p>
+                        
+                        <div class="flex items-center gap-4 text-sm text-gray-500 mb-4">
+                            <div class="flex items-center gap-1">
+                                <i class="fas fa-clock text-indigo-500"></i>
+                                <span>25 minutes</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <i class="fas fa-signal text-green-500"></i>
+                                <span>Intermediate+</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <i class="fas fa-users text-purple-500"></i>
+                                <span>Interactive</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm font-medium text-gray-700">You'll earn:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">
+                                    +120 XP
+                                </span>
+                                <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs font-semibold">
+                                    +15 Words
+                                </span>
+                                <span class="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-semibold">
+                                    Badge Progress
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Motivational Quote -->
+            <div class="motivational-quote">
+                <p class="text-gray-700 font-medium italic ml-8">
+                    You're making incredible progress! Every conversation brings you closer to fluency. 
+                    Your dedication this week has been outstanding! 🌟
+                </p>
+                <div class="text-right mt-2">
+                    <span class="text-sm text-gray-500">- Your AI Learning Coach</span>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex gap-4 mt-8">
+                <button class="start-button flex-1" onclick="startLesson()">
+                    <i class="fas fa-play"></i>
+                    <span>Start Lesson</span>
+                </button>
+                <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-4 rounded-16 font-semibold transition-all duration-300 flex items-center gap-2" onclick="previewLesson()">
+                    <i class="fas fa-eye"></i>
+                    <span>Preview</span>
+                </button>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="flex items-center justify-between mt-6 pt-6 border-t border-gray-100">
+                <div class="flex gap-3">
+                    <button class="text-gray-500 hover:text-indigo-600 transition-colors duration-300" onclick="reviewPrevious()" title="Review Previous Lesson">
+                        <i class="fas fa-redo text-lg"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-indigo-600 transition-colors duration-300" onclick="bookmarkLesson()" title="Bookmark for Later">
+                        <i class="fas fa-bookmark text-lg"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-indigo-600 transition-colors duration-300" onclick="shareProgress()" title="Share Progress">
+                        <i class="fas fa-share text-lg"></i>
+                    </button>
+                </div>
+                
+                <div class="text-sm text-gray-500">
+                    <i class="fas fa-users mr-1"></i>
+                    <span>2,847 learners completed this lesson</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Additional Learning Options -->
+        <div class="grid md:grid-cols-2 gap-6 mt-8">
+            <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-xl flex items-center justify-center text-white text-xl">
+                        🎯
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800">Quick Practice</h3>
+                        <p class="text-sm text-gray-500">5-minute skill boost</p>
+                    </div>
+                </div>
+                <button class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white py-3 rounded-xl font-semibold hover:from-pink-600 hover:to-rose-600 transition-all duration-300">
+                    Start Quick Session
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center text-white text-xl">
+                        📚
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800">Review Mode</h3>
+                        <p class="text-sm text-gray-500">Strengthen weak areas</p>
+                    </div>
+                </div>
+                <button class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-3 rounded-xl font-semibold hover:from-emerald-600 hover:to-teal-600 transition-all duration-300">
+                    Review & Reinforce
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animate progress bar on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = '0%';
+            
+            setTimeout(() => {
+                progressFill.style.width = '73%';
+            }, 500);
+            
+            // Add entrance animation to the card
+            const card = document.getElementById('learningCard');
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.6s ease-out';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 200);
+        });
+        
+        // Interactive functions
+        function startLesson() {
+            showNotification('🚀 Starting Advanced Conversations lesson! Get ready to level up!', 'success');
+            
+            // Animate button
+            const button = event.target.closest('.start-button');
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 150);
+            
+            // Simulate lesson start
+            setTimeout(() => {
+                showNotification('📚 Lesson loaded! Welcome to Advanced Conversations!', 'info');
+            }, 1500);
+        }
+        
+        function previewLesson() {
+            showNotification('👀 Opening lesson preview... You can see the structure and topics covered!', 'info');
+        }
+        
+        function reviewPrevious() {
+            showNotification('📖 Opening your previous lesson: "Business Email Writing" - 94% score!', 'success');
+        }
+        
+        function bookmarkLesson() {
+            showNotification('🔖 Lesson bookmarked! You can find it in your saved lessons.', 'warning');
+        }
+        
+        function shareProgress() {
+            showNotification('📤 Progress shared! Your friends will be impressed by your 7-day streak!', 'primary');
+        }
+        
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-6 right-6 z-50 p-4 rounded-xl shadow-lg text-white font-medium max-w-sm transform translate-x-full transition-all duration-300`;
+            
+            const colors = {
+                'success': 'bg-gradient-to-r from-green-500 to-emerald-500',
+                'info': 'bg-gradient-to-r from-blue-500 to-indigo-500',
+                'warning': 'bg-gradient-to-r from-yellow-500 to-orange-500',
+                'primary': 'bg-gradient-to-r from-purple-500 to-pink-500'
+            };
+            
+            notification.classList.add(colors[type] || colors.info);
+            notification.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="flex-1">${message}</div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-white/80 hover:text-white transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+        
+        // Dynamic updates simulation
+        setInterval(() => {
+            if (Math.random() < 0.1) {
+                const messages = [
+                    '🎉 New achievement unlocked: "Conversation Expert"!',
+                    '⚡ Bonus XP available! Complete today\'s challenge.',
+                    '🔥 Your streak is on fire! Keep it going!',
+                    '📈 You\'re in the top 10% of learners this week!'
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                showNotification(randomMessage, 'success');
+            }
+        }, 15000);
+        
+        // Add hover effects to stats
+        document.querySelectorAll('.stat-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px) scale(1.02)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9701c3464428d0b2',t:'MTc1NTM1NjAyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Payment Plan - EduGlobal Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .payment-container {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
+            min-height: 100vh;
+        }
+        
+        .header-banner {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #10b981 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="financial-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23financial-grid)"/></svg>');
+            opacity: 0.3;
+        }
+        
+        .pricing-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+        
+        .pricing-card.recommended {
+            border: 2px solid #10b981;
+            transform: scale(1.05);
+        }
+        
+        .pricing-card.recommended::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+        
+        .recommended-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .price-display {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .price-main {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .price-currency {
+            font-size: 24px;
+            font-weight: 700;
+            color: #6b7280;
+        }
+        
+        .price-period {
+            font-size: 18px;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+        
+        .currency-toggle {
+            display: flex;
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 4px;
+            margin: 16px 0;
+        }
+        
+        .currency-option {
+            flex: 1;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .currency-option.active {
+            background: white;
+            color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .currency-option:not(.active) {
+            color: #6b7280;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 24px 0;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-icon {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+        
+        .discount-badge {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+        
+        .payment-methods {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        
+        .payment-method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+        
+        .payment-method {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .payment-method:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+        
+        .payment-method.selected {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+        
+        .payment-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .security-section {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin: 32px 0;
+        }
+        
+        .security-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin: 0 auto 16px;
+            animation: securityPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes securityPulse {
+            0%, 100% { 
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+            }
+            50% { 
+                box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+            }
+        }
+        
+        .checkout-button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .checkout-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+        }
+        
+        .checkout-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .checkout-button:hover::before {
+            left: 100%;
+        }
+        
+        .faq-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .faq-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .faq-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .pricing-card.recommended {
+                transform: none;
+            }
+            
+            .price-main {
+                font-size: 36px;
+            }
+            
+            .payment-method-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <div class="text-2xl font-bold text-blue-600">EduGlobal</div>
+                    <div class="hidden md:flex items-center gap-6">
+                        <a href="#" class="text-gray-600 hover:text-blue-600 transition-colors">Courses</a>
+                        <a href="#" class="text-gray-600 hover:text-blue-600 transition-colors">Pricing</a>
+                        <a href="#" class="text-gray-600 hover:text-blue-600 transition-colors">Support</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="text-gray-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-user mr-2"></i>Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="payment-container">
+        
+        <!-- Header Banner -->
+        <div class="header-banner py-16 relative">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center animate-fade-in">
+                    <div class="flex items-center justify-center gap-3 mb-6">
+                        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-white text-2xl">
+                            💳
+                        </div>
+                        <h1 class="text-4xl lg:text-5xl font-black text-white">
+                            Choose Your Payment Plan
+                        </h1>
+                    </div>
+                    <p class="text-xl text-blue-100 max-w-2xl mx-auto leading-relaxed">
+                        Flexible payment options with international currency support. 
+                        Start learning today with our secure, trusted payment system.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            
+            <!-- Pricing Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                
+                <!-- Monthly Plan -->
+                <div class="pricing-card animate-slide-up">
+                    <div class="text-center">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Monthly Plan</h3>
+                        <p class="text-gray-600 mb-4">Perfect for trying out our platform</p>
+                        
+                        <!-- Currency Toggle -->
+                        <div class="currency-toggle">
+                            <div class="currency-option active" onclick="switchCurrency(this, 'monthly', 'usd')">USD</div>
+                            <div class="currency-option" onclick="switchCurrency(this, 'monthly', 'mro')">MRO</div>
+                        </div>
+                        
+                        <!-- Price Display -->
+                        <div class="price-display justify-center">
+                            <span class="price-currency" id="monthly-currency">$</span>
+                            <span class="price-main" id="monthly-price">29</span>
+                            <span class="price-period">/month</span>
+                        </div>
+                        
+                        <div class="text-sm text-gray-500 mb-6" id="monthly-equivalent">
+                            ≈ 1,160 MRO/month
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Access to all courses</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">HD video streaming</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Mobile app access</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Community support</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Cancel anytime</span>
+                        </li>
+                    </ul>
+                    
+                    <button class="checkout-button" onclick="selectPlan('monthly')">
+                        <i class="fas fa-credit-card mr-2"></i>
+                        Choose Monthly
+                    </button>
+                </div>
+                
+                <!-- Yearly Plan -->
+                <div class="pricing-card recommended animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="recommended-badge">
+                        <i class="fas fa-star mr-1"></i>
+                        Most Popular
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="discount-badge">
+                            <i class="fas fa-tag mr-1"></i>
+                            Save 40%
+                        </div>
+                        
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Yearly Plan</h3>
+                        <p class="text-gray-600 mb-4">Best value for serious learners</p>
+                        
+                        <!-- Currency Toggle -->
+                        <div class="currency-toggle">
+                            <div class="currency-option active" onclick="switchCurrency(this, 'yearly', 'usd')">USD</div>
+                            <div class="currency-option" onclick="switchCurrency(this, 'yearly', 'mro')">MRO</div>
+                        </div>
+                        
+                        <!-- Price Display -->
+                        <div class="price-display justify-center">
+                            <span class="price-currency" id="yearly-currency">$</span>
+                            <span class="price-main" id="yearly-price">199</span>
+                            <span class="price-period">/year</span>
+                        </div>
+                        
+                        <div class="text-sm text-gray-500 mb-2" id="yearly-equivalent">
+                            ≈ 7,960 MRO/year
+                        </div>
+                        <div class="text-sm text-green-600 font-semibold mb-6">
+                            Only $16.58/month - Save $149!
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Everything in Monthly</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Priority support</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Offline downloads</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Certificates included</span>
+                        </li>
+                        <li class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="text-gray-700">Early access to new courses</span>
+                        </li>
+                    </ul>
+                    
+                    <button class="checkout-button" onclick="selectPlan('yearly')">
+                        <i class="fas fa-crown mr-2"></i>
+                        Choose Yearly
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Payment Methods Section -->
+            <div class="payment-methods animate-fade-in mb-12">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2 text-center">Accepted Payment Methods</h2>
+                <p class="text-gray-600 text-center mb-6">Choose your preferred payment method</p>
+                
+                <div class="payment-method-grid">
+                    <div class="payment-method" onclick="selectPaymentMethod(this)">
+                        <div class="payment-icon" style="color: #1a1f71;">
+                            <i class="fab fa-cc-visa"></i>
+                        </div>
+                        <div class="font-semibold text-gray-800 text-sm">Visa</div>
+                    </div>
+                    
+                    <div class="payment-method" onclick="selectPaymentMethod(this)">
+                        <div class="payment-icon" style="color: #eb001b;">
+                            <i class="fab fa-cc-mastercard"></i>
+                        </div>
+                        <div class="font-semibold text-gray-800 text-sm">MasterCard</div>
+                    </div>
+                    
+                    <div class="payment-method" onclick="selectPaymentMethod(this)">
+                        <div class="payment-icon" style="color: #006fcf;">
+                            <i class="fab fa-cc-amex"></i>
+                        </div>
+                        <div class="font-semibold text-gray-800 text-sm">Amex</div>
+                    </div>
+                    
+                    <div class="payment-method" onclick="selectPaymentMethod(this)">
+                        <div class="payment-icon" style="color: #003087;">
+                            <i class="fab fa-paypal"></i>
+                        </div>
+                        <div class="font-semibold text-gray-800 text-sm">PayPal</div>
+                    </div>
+                    
+                    <div class="payment-method" onclick="selectPaymentMethod(this)">
+                        <div class="payment-icon" style="color: #00a651;">
+                            🏦
+                        </div>
+                        <div class="font-semibold text-gray-800 text-sm">Bankily</div>
+                    </div>
+                    
+                    <div class="payment-method" onclick="selectPaymentMethod(this)">
+                        <div class="payment-icon" style="color: #ff6b35;">
+                            💳
+                        </div>
+                        <div class="font-semibold text-gray-800 text-sm">Masrtu</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Assurance -->
+            <div class="security-section animate-fade-in">
+                <div class="security-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Secure Payment - SSL Encrypted</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    Your payment information is protected with bank-level 256-bit SSL encryption. 
+                    We never store your credit card details and all transactions are processed securely.
+                </p>
+                <div class="flex items-center justify-center gap-6 mt-4 text-sm text-gray-500">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-lock text-green-600"></i>
+                        <span>SSL Secured</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-shield-check text-green-600"></i>
+                        <span>PCI Compliant</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-globe text-green-600"></i>
+                        <span>Global Payments</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FAQ Section -->
+            <div class="faq-section animate-fade-in mb-12">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">Payment Information</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="faq-item">
+                        <div class="faq-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">International Payments</div>
+                            <div class="text-gray-600 text-sm">
+                                Payment is international. You can pay in USD or Mauritanian Ouguiya (MRO) using any supported method.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">Cancel Anytime</div>
+                            <div class="text-gray-600 text-sm">
+                                No long-term commitments. Cancel your subscription anytime from your account settings.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-icon">
+                            <i class="fas fa-redo"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">Money-Back Guarantee</div>
+                            <div class="text-gray-600 text-sm">
+                                30-day money-back guarantee. Not satisfied? Get a full refund, no questions asked.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <div class="faq-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">24/7 Support</div>
+                            <div class="text-gray-600 text-sm">
+                                Our support team is available 24/7 to help with any payment or account issues.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Checkout Button -->
+            <div class="text-center animate-fade-in">
+                <button class="checkout-button max-w-md mx-auto" onclick="proceedToCheckout()">
+                    <i class="fas fa-arrow-right mr-2"></i>
+                    Proceed to Checkout
+                </button>
+                <p class="text-sm text-gray-500 mt-4">
+                    By proceeding, you agree to our Terms of Service and Privacy Policy
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedPlan = 'yearly';
+        let selectedPaymentMethod = null;
+        
+        // Currency conversion rates (example rates)
+        const exchangeRates = {
+            'USD_TO_MRO': 40, // 1 USD = 40 MRO (approximate)
+            'MRO_TO_USD': 0.025
+        };
+        
+        function switchCurrency(element, plan, currency) {
+            // Update active state
+            const parent = element.parentElement;
+            parent.querySelectorAll('.currency-option').forEach(opt => opt.classList.remove('active'));
+            element.classList.add('active');
+            
+            // Update price display
+            const priceElement = document.getElementById(`${plan}-price`);
+            const currencyElement = document.getElementById(`${plan}-currency`);
+            const equivalentElement = document.getElementById(`${plan}-equivalent`);
+            
+            if (currency === 'usd') {
+                if (plan === 'monthly') {
+                    priceElement.textContent = '29';
+                    currencyElement.textContent = '$';
+                    equivalentElement.textContent = '≈ 1,160 MRO/month';
+                } else {
+                    priceElement.textContent = '199';
+                    currencyElement.textContent = '$';
+                    equivalentElement.textContent = '≈ 7,960 MRO/year';
+                }
+            } else {
+                if (plan === 'monthly') {
+                    priceElement.textContent = '1,160';
+                    currencyElement.textContent = 'MRO';
+                    equivalentElement.textContent = '≈ $29/month';
+                } else {
+                    priceElement.textContent = '7,960';
+                    currencyElement.textContent = 'MRO';
+                    equivalentElement.textContent = '≈ $199/year';
+                }
+            }
+            
+            // Add animation
+            priceElement.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                priceElement.style.transform = 'scale(1)';
+            }, 200);
+        }
+        
+        function selectPlan(plan) {
+            selectedPlan = plan;
+            
+            // Visual feedback
+            document.querySelectorAll('.pricing-card').forEach(card => {
+                card.style.transform = card.classList.contains('recommended') ? 'scale(1.05)' : 'scale(1)';
+            });
+            
+            const selectedCard = event.target.closest('.pricing-card');
+            selectedCard.style.transform = 'scale(1.08)';
+            
+            setTimeout(() => {
+                selectedCard.style.transform = selectedCard.classList.contains('recommended') ? 'scale(1.05)' : 'scale(1)';
+            }, 200);
+            
+            showNotification(`✅ ${plan.charAt(0).toUpperCase() + plan.slice(1)} plan selected!`, 'success');
+        }
+        
+        function selectPaymentMethod(element) {
+            // Remove previous selection
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('selected');
+            });
+            
+            // Add selection to clicked element
+            element.classList.add('selected');
+            
+            const methodName = element.querySelector('.font-semibold').textContent;
+            selectedPaymentMethod = methodName;
+            
+            showNotification(`💳 ${methodName} selected as payment method`, 'info');
+        }
+        
+        function proceedToCheckout() {
+            if (!selectedPaymentMethod) {
+                showNotification('⚠️ Please select a payment method first', 'warning');
+                return;
+            }
+            
+            // Animate button
+            const button = event.target;
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 150);
+            
+            showNotification('🚀 Redirecting to secure checkout...', 'success');
+            
+            setTimeout(() => {
+                showNotification(`💰 Processing ${selectedPlan} plan with ${selectedPaymentMethod}...`, 'primary');
+            }, 1500);
+            
+            setTimeout(() => {
+                showNotification('🎉 Welcome to EduGlobal! Your learning journey begins now.', 'success');
+            }, 3000);
+        }
+        
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-6 right-6 z-50 p-4 rounded-xl shadow-lg text-white font-medium max-w-sm transform translate-x-full transition-all duration-300`;
+            
+            const colors = {
+                'success': 'bg-gradient-to-r from-green-500 to-emerald-500',
+                'info': 'bg-gradient-to-r from-blue-500 to-indigo-500',
+                'warning': 'bg-gradient-to-r from-yellow-500 to-orange-500',
+                'primary': 'bg-gradient-to-r from-purple-500 to-pink-500'
+            };
+            
+            notification.classList.add(colors[type] || colors.info);
+            notification.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="flex-1">${message}</div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-white/80 hover:text-white transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+        
+        // Auto-select yearly plan and first payment method on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-select Visa as default
+            const firstPaymentMethod = document.querySelector('.payment-method');
+            if (firstPaymentMethod) {
+                selectPaymentMethod(firstPaymentMethod);
+            }
+            
+            // Welcome message
+            setTimeout(() => {
+                showNotification('💡 Yearly plan saves you 40%! Most students choose this option.', 'info');
+            }, 1000);
+        });
+        
+        // Add smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9701ee7cc3aff52a',t:'MTc1NTM1Nzc5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
